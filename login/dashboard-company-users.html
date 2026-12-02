@@ -197,7 +197,9 @@
   }
   .btn-outline:hover { background: var(--green-soft); }
   .toolbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: nowrap; }
+  #view-students .toolbar-right { flex-direction: column; align-items: flex-end; gap: 6px; }
   .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+  #view-students .toolbar-right .pager-info { font-size: 13px; line-height: 1.3; padding: 8px 0; }
   .file-note {
     margin: 0; padding: 10px 14px; border-radius: 10px;
     background: #fff; border: 1px solid var(--line); color: var(--ink);
@@ -410,6 +412,8 @@
     .bottom-nav svg { width: 20px; height: 20px; }
     .bottom-nav .is-on { color: var(--green-dark); }
     .toolbar-right { margin-left: 0; width: 100%; flex-direction: column; align-items: stretch; }
+    #view-students .toolbar-right { align-items: stretch; }
+    #view-students .toolbar-right .pager-info { text-align: left; }
     .toolbar-actions { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .everyday { display: contents; }
     .toolbar-actions .btn, .bulk-actions .btn { min-height: 44px; height: auto; justify-content: center; padding: 0 10px; }
@@ -566,7 +570,7 @@
         <a class="nav-item" href="dashboard-company-courses.html"><i data-lucide="book-open"></i> Courses</a>
         <a class="nav-item is-on" href="dashboard-company-users.html"><i data-lucide="users"></i> Users</a>
         <button class="nav-item" type="button"><i data-lucide="calendar"></i> Calendar</button>
-        <button class="nav-item" type="button"><i data-lucide="chart-column"></i> Reports</button>
+        <a class="nav-item" href="dashboard-company-reports.html"><i data-lucide="chart-column"></i> Reports</a>
       </div>
       <div class="nav-group">
         <p class="nav-label">Company Setup</p>
@@ -639,6 +643,7 @@
                 <button class="btn btn-ghost" type="button" id="export-students" aria-label="Export"><i data-lucide="download"></i> <span>Export</span></button>
               </div>
             </div>
+            <div class="pager-info" id="pager-info">Showing 1–10 of 25 records · Page 1 of 3</div>
           </div>
           <div class="filter-surface" id="filter-surface" hidden>
             <label class="filter-field"><span>Department</span>
@@ -698,7 +703,6 @@
         </div>
 
         <div class="pager">
-          <div class="pager-info" id="pager-info">Showing 1–10 of 13 records · Page 1 of 2</div>
           <div class="pages" id="pages"></div>
           <div class="pager-right">
             <label for="per-page">Records per page</label>
@@ -766,7 +770,7 @@
       <a href="dashboard-company-courses.html"><i data-lucide="book-open"></i><span>Courses</span></a>
       <a class="is-on" href="dashboard-company-users.html"><i data-lucide="users"></i><span>Users</span></a>
       <button type="button"><i data-lucide="calendar"></i><span>Calendar</span></button>
-      <button type="button"><i data-lucide="chart-column"></i><span>Reports</span></button>
+      <a href="dashboard-company-reports.html"><i data-lucide="chart-column"></i><span>Reports</span></a>
     </nav>
 
   <div class="row-menu" id="row-menu" hidden role="menu" aria-label="Student actions">

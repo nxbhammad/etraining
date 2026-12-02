@@ -30,11 +30,12 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    font-family: var(--ui); color: var(--ink); background: var(--ground);
+    font-family: var(--ui); color: var(--ink); background: #fff;
     display: grid; grid-template-columns: 240px 1fr; min-height: 100vh;
   }
   button { font-family: inherit; cursor: pointer; }
   a { color: inherit; text-decoration: none; }
+  [hidden] { display: none !important; }
   :focus-visible { outline: 3px solid #8db8ec; outline-offset: 2px; }
   svg.lucide { width: 18px; height: 18px; stroke-width: 2; }
 
@@ -69,9 +70,7 @@
     color: var(--side-text); font-size: 14px; font-weight: 500; text-align: left;
   }
   .nav-item:hover { background: rgba(255,255,255,.05); color: #fff; }
-  .nav-item.is-on {
-    background: var(--green); color: #fff;
-  }
+  .nav-item.is-on { background: var(--green); color: #fff; }
   .nav-item.is-on svg { stroke: #fff; }
   .side-foot { padding: 12px 14px 18px; }
   .report-btn {
@@ -111,78 +110,111 @@
   .signout { font-size: 13px; font-weight: 600; color: var(--green); }
   .signout:hover { text-decoration: underline; }
 
-  .content { padding: 24px 28px 36px; display: flex; flex-direction: column; gap: 20px; }
-
-  /* Stats row — original 4 cards */
-  .stats {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+  .content { padding: 22px 28px 32px; }
+  .note {
+    margin: 0 0 14px; padding: 10px 14px; border-radius: 12px;
+    background: #f6f7f9; font-size: 13px; font-weight: 600;
   }
-  .stat {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 20px 20px 18px; position: relative; min-height: 110px;
+  .home { display: flex; flex-direction: column; gap: 26px; }
+  .home-cols {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 28px; align-items: start;
   }
-  .stat-label { margin: 0; font-size: 13px; color: var(--muted); font-weight: 500; }
-  .stat-value {
-    margin: 10px 0 0; font-family: var(--font); font-size: 36px; font-weight: 700;
-    letter-spacing: -.03em; line-height: 1; color: var(--ink);
-  }
-  .stat-sub { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
-  .stat-icon {
-    position: absolute; top: 16px; right: 16px;
-    width: 36px; height: 36px; border-radius: 10px; background: var(--green-soft); color: var(--green);
-    display: grid; place-items: center;
-  }
-
-  /* Content row — welcome left, events + quick actions right */
-  .row {
-    display: grid; grid-template-columns: 1.35fr .9fr; gap: 16px; align-items: start;
-  }
-  .stack { display: flex; flex-direction: column; gap: 16px; }
-
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 22px 24px;
-  }
-  .welcome { min-height: 280px; }
-  .welcome h2 {
-    margin: 0; font-family: var(--font); font-size: 20px; font-weight: 600;
-    letter-spacing: -.02em; line-height: 1.35; color: var(--ink);
-  }
-  .welcome p {
-    margin: 12px 0 0; max-width: 52ch; font-size: 14px; line-height: 1.55; color: var(--muted);
-  }
-
-  .card-head {
+  .block-title { margin: 0 0 12px; font-family: var(--font); font-size: 16px; font-weight: 700; }
+  .block-head {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    margin-bottom: 16px;
+    margin: 0 0 12px;
   }
-  .card-title { margin: 0; font-family: var(--font); font-size: 16px; font-weight: 600; }
-  .view-all { font-size: 13px; font-weight: 600; color: var(--green); }
-  .view-all:hover { text-decoration: underline; }
-
-  .empty-events {
-    display: flex; flex-direction: column; align-items: center; text-align: center;
-    padding: 28px 12px 16px; gap: 10px;
+  .block-head .block-title { margin: 0; }
+  .view-all {
+    font-size: 13px; font-weight: 700; color: var(--green); white-space: nowrap;
   }
-  .empty-events .art {
-    width: 56px; height: 56px; border-radius: 14px; background: var(--ground); color: #9aabba;
+  .view-all:hover { color: var(--green-dark); text-decoration: underline; }
+  .overview {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  }
+  .metric {
+    text-align: center; padding: 18px 10px 16px;
+    background: #f0f2f5; border-radius: 16px;
+  }
+  .metric svg { width: 16px; height: 16px; margin: 0 auto 10px; color: #8b95a3; display: block; }
+  .metric strong {
+    display: block; font-family: var(--font); font-size: 30px; font-weight: 700; letter-spacing: -.04em; line-height: 1;
+  }
+  .metric span { display: block; margin-top: 6px; font-size: 12px; color: #8b95a3; font-weight: 600; }
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .ccard {
+    display: flex; align-items: center; gap: 14px;
+    min-height: 0; padding: 14px 16px; border: 0; border-radius: 14px; background: #f0f2f5;
+  }
+  .ccard.c1 .cicon { background: #e7f6ee; }
+  .ccard.c2 .cicon { background: #e7eefc; }
+  .ccard.c3 .cicon { background: #f3f0e4; }
+  .ccard.c4 .cicon { background: #eef6d8; }
+  .cicon {
+    width: 44px; height: 44px; border-radius: 12px; color: var(--ink);
+    display: grid; place-items: center; flex: none;
+  }
+  .cicon svg { width: 20px; height: 20px; }
+  .ccopy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .company { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6d7886; }
+  .ccard h3 { margin: 0; font-family: var(--font); font-size: 15px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
+  .cmeta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    margin: 2px 0 0; font-size: 12px; font-weight: 650; color: #6d7886;
+  }
+  .cmeta .due { color: #be123c; }
+  .cbar {
+    width: 100%; max-width: 220px; height: 6px; margin-top: 4px;
+    border-radius: 99px; background: #dde3e8; overflow: hidden;
+  }
+  .cbar > span { display: block; height: 100%; border-radius: 99px; background: var(--green); }
+  .btn {
+    height: 36px; margin-top: 0; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; border: 0; background: var(--green); color: #fff; flex: none;
+  }
+  .btn:hover { background: var(--green-dark); color: #fff; }
+  .events-panel {
+    background: #f3f4f6; border-radius: 22px; padding: 16px;
+  }
+  .week {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px;
+  }
+  .week-day {
+    border: 1px solid #e5e7eb; border-radius: 12px; background: #fff;
+    padding: 10px 4px; text-align: center; color: #4b5563; cursor: pointer;
+  }
+  .week-day span { display: block; font-size: 11px; font-weight: 650; }
+  .week-day strong { display: block; margin-top: 4px; font-family: var(--font); font-size: 16px; font-weight: 700; }
+  .week-day.is-on {
+    border-color: var(--green); background: var(--green-soft); color: var(--green-dark);
+  }
+  .events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .event {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .event-icon {
+    width: 42px; height: 42px; border-radius: 12px; flex: none;
     display: grid; place-items: center;
   }
-  .empty-events .art svg { width: 26px; height: 26px; }
-  .empty-events p { margin: 0; font-size: 14px; color: var(--muted); }
-
-  .actions { display: flex; flex-direction: column; gap: 10px; }
-  .action {
-    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px;
-    padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff;
-    color: var(--ink); font-size: 14px; font-weight: 500; text-align: left;
+  .event-icon svg { width: 18px; height: 18px; }
+  .event-icon.t1 { background: #ece7ff; color: #6d28d9; }
+  .event-icon.t2 { background: #ffe8d6; color: #ea580c; }
+  .event-icon.t3 { background: #dbeafe; color: #2563eb; }
+  .event-icon.t4 { background: #dcfce7; color: #16a34a; }
+  .event-copy { min-width: 0; }
+  .event-copy strong {
+    display: block; font-family: var(--font); font-size: 14px; font-weight: 700;
+    letter-spacing: -.01em; color: var(--ink); line-height: 1.25;
   }
-  .action svg { color: var(--green); flex: none; }
-  .action:hover { border-color: #b7dbc4; background: #fbfefc; }
-
-  @media (max-width: 1100px) {
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .row { grid-template-columns: 1fr; }
+  .event-copy span { display: block; margin-top: 2px; font-size: 12px; font-weight: 550; color: #9ca3af; }
+  .empty-day {
+    margin: 4px 0 0; padding: 14px 4px;
+    color: #9ca3af; font-size: 13px; font-weight: 650;
+  }
+  @media (max-width: 980px) {
+    .home-cols { grid-template-columns: 1fr; }
+    .overview { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 800px) {
     body { grid-template-columns: 1fr; padding-bottom: 76px; }
@@ -203,7 +235,6 @@
       border: 1px solid var(--line); color: var(--ink);
     }
     .top-title { font-size: 18px; }
-    .crumb-current { max-width: 46vw; }
     .bottom-nav {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
       background: #fff; border-top: 1px solid var(--line);
@@ -217,8 +248,9 @@
     }
     .bottom-nav svg { width: 20px; height: 20px; }
     .bottom-nav .is-on { color: var(--green-dark); }
-    .content, .topbar { padding-left: 16px; padding-right: 16px; }
     .logged-in { display: none; }
+    .ccard { align-items: flex-start; flex-wrap: wrap; }
+    .btn { min-height: 44px; margin-left: auto; }
   }
 </style>
 </head>
@@ -271,69 +303,82 @@
       </div>
     </header>
 
-    <div class="content">
-      <section class="stats" aria-label="Key metrics">
-        <article class="stat">
-          <span class="stat-icon" aria-hidden="true"><i data-lucide="users"></i></span>
-          <p class="stat-label">Courses Assigned</p>
-          <p class="stat-value">3</p>
-          <p class="stat-sub">Assigned to you</p>
-        </article>
-        <article class="stat">
-          <span class="stat-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
-          <p class="stat-label">In Progress</p>
-          <p class="stat-value">1</p>
-          <p class="stat-sub">Fall Protection · 45%</p>
-        </article>
-        <article class="stat">
-          <span class="stat-icon" aria-hidden="true"><i data-lucide="calendar-days"></i></span>
-          <p class="stat-label">Completed</p>
-          <p class="stat-value">1</p>
-          <p class="stat-sub">Back Safety certificate</p>
-        </article>
-        <article class="stat">
-          <span class="stat-icon" aria-hidden="true"><i data-lucide="calendar-clock"></i></span>
-          <p class="stat-label">Due Soon</p>
-          <p class="stat-value">1</p>
-          <p class="stat-sub">OSHA 10 · due Fri</p>
-        </article>
-      </section>
-
-      <div class="row">
-        <section class="card welcome">
-          <h2>Welcome to your eTraining LMS Dashboard.</h2>
-          <p>Pick up where you left off. Finish due courses first, then explore what’s next.</p>
-        </section>
-
-        <div class="stack">
-          <section class="card">
-            <div class="card-head">
-              <h2 class="card-title">Upcoming</h2>
-              <a class="view-all" href="#">View all</a>
-            </div>
-            <div class="empty-events">
-              <span class="art" aria-hidden="true"><i data-lucide="calendar"></i></span>
-              <p>No live events yet</p>
-            </div>
+    <div class="content" id="student-home">
+      <p class="note" id="preview-note" hidden></p>
+      <div class="home">
+        <div>
+          <h2 class="block-title">Overview</h2>
+          <section class="overview" aria-label="Overview">
+            <div class="metric"><i data-lucide="book-open"></i><strong>4</strong><span>Enrolled</span></div>
+            <div class="metric"><i data-lucide="badge-check"></i><strong>0</strong><span>Completed</span></div>
+            <div class="metric"><i data-lucide="clipboard-list"></i><strong>1</strong><span>Test to take</span></div>
+            <div class="metric"><i data-lucide="clock"></i><strong>2</strong><span>Due</span></div>
           </section>
-
-          <section class="card">
-            <div class="card-head">
-              <h2 class="card-title">Shortcuts</h2>
+        </div>
+        <div class="home-cols">
+          <div>
+            <div class="block-head">
+              <h2 class="block-title">Courses</h2>
+              <a class="view-all" href="#" data-action="View all courses">View all</a>
             </div>
-            <div class="actions">
-              <button class="action" type="button"><i data-lucide="play-circle"></i> Resume current course</button>
-              <button class="action" type="button"><i data-lucide="book-open"></i> Browse my courses</button>
-              <button class="action" type="button"><i data-lucide="award"></i> View certificates</button>
-              <button class="action" type="button"><i data-lucide="calendar"></i> Open calendar</button>
-              <button class="action" type="button"><i data-lucide="life-buoy"></i> Contact support</button>
+            <div class="cards">
+              <article class="ccard c1">
+                <span class="cicon" aria-hidden="true"><i data-lucide="hard-hat"></i></span>
+                <div class="ccopy">
+                  <p class="company">ETRAINING</p>
+                  <h3>Aerial &amp; Scissor Lift Safety Course</h3>
+                  <p class="cmeta"><span>8/10 modules</span><span class="due">Due Dec 12, 2026</span></p>
+                  <div class="cbar" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="80 percent complete"><span style="width:80%"></span></div>
+                </div>
+                <button class="btn" type="button" data-action="Continue Aerial &amp; Scissor Lift Safety Course">Continue</button>
+              </article>
+              <article class="ccard c2">
+                <span class="cicon" aria-hidden="true"><i data-lucide="refresh-cw"></i></span>
+                <div class="ccopy">
+                  <p class="company">ETRAINING</p>
+                  <h3>2026 8 Hour HAZWOPER Refresher</h3>
+                  <p class="cmeta"><span>3/12 modules</span><span class="due">Due Dec 5, 2026</span></p>
+                  <div class="cbar" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100" aria-label="25 percent complete"><span style="width:25%"></span></div>
+                </div>
+                <button class="btn" type="button" data-action="Continue 2026 8 Hour HAZWOPER Refresher">Continue</button>
+              </article>
+              <article class="ccard c3">
+                <span class="cicon" aria-hidden="true"><i data-lucide="shield"></i></span>
+                <div class="ccopy">
+                  <p class="company">TESTING CARLSON</p>
+                  <h3>Hazwoper</h3>
+                  <p class="cmeta"><span>0/8 modules</span><span>Not started</span></p>
+                  <div class="cbar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="0 percent complete"><span style="width:0%"></span></div>
+                </div>
+                <button class="btn" type="button" data-action="Start Hazwoper">Start</button>
+              </article>
+              <article class="ccard c4">
+                <span class="cicon" aria-hidden="true"><i data-lucide="clipboard-check"></i></span>
+                <div class="ccopy">
+                  <p class="company">BRIGHTPATH LEARNING SOLUTIONS</p>
+                  <h3>Building Construction Safety Fundamentals</h3>
+                  <p class="cmeta"><span>10/10 modules</span><span>Test not taken</span></p>
+                  <div class="cbar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="100 percent complete"><span style="width:100%"></span></div>
+                </div>
+                <a class="btn" href="dashboard-student-course.html">Take Test</a>
+              </article>
             </div>
-          </section>
+          </div>
+          <aside aria-label="Events">
+            <div class="block-head">
+              <h2 class="block-title">Events</h2>
+              <a class="view-all" href="#" data-action="View all events">View all</a>
+            </div>
+            <div class="events-panel">
+              <div class="week" id="week" role="tablist" aria-label="Week"></div>
+              <ul class="events" id="due-list"></ul>
+              <p class="empty-day" id="due-empty" hidden>No events this day.</p>
+            </div>
+          </aside>
         </div>
       </div>
     </div>
   </div>
-
 
     <nav class="bottom-nav" aria-label="Primary">
       <button type="button" class="is-on"><i data-lucide="home"></i><span>Home</span></button>
@@ -364,6 +409,73 @@
   });
   if (userBtn) userBtn.addEventListener("click", function () { setNav(true); });
   backdrop.addEventListener("click", function () { setNav(false); });
+  var weekEl = document.getElementById("week");
+  var dueList = document.getElementById("due-list");
+  var dueEmpty = document.getElementById("due-empty");
+  var selected = new Date(2026, 11, 5);
+  var events = [
+    { y: 2026, m: 11, d: 5, title: "HAZWOPER Refresher", detail: "Due today · 9:00 AM", icon: "help-circle", tone: "t1" },
+    { y: 2026, m: 11, d: 5, title: "Aerial & Scissor Lift", detail: "Due Dec 12 · keep progress", icon: "layout-template", tone: "t2" },
+    { y: 2026, m: 11, d: 5, title: "Building Construction Safety", detail: "Test not taken", icon: "code-2", tone: "t3" },
+    { y: 2026, m: 11, d: 5, title: "Hazwoper", detail: "Not started · 0/8 modules", icon: "search", tone: "t4" },
+    { y: 2026, m: 11, d: 12, title: "Aerial & Scissor Lift", detail: "Due today · 2:00 PM", icon: "hard-hat", tone: "t4" },
+    { y: 2026, m: 11, d: 12, title: "HAZWOPER Refresher", detail: "Due Dec 5 · follow up", icon: "refresh-cw", tone: "t1" },
+    { y: 2026, m: 11, d: 3, title: "Module review", detail: "Catch up before due dates", icon: "book-open", tone: "t3" },
+    { y: 2026, m: 11, d: 4, title: "Practice quiz", detail: "Safety fundamentals", icon: "clipboard-list", tone: "t2" }
+  ];
+  function dayKey(date) {
+    return date.getFullYear() + "-" + date.getMonth() + "-" + date.getDate();
+  }
+  function paintEvents() {
+    var key = dayKey(selected);
+    var dayEvents = events.filter(function (item) {
+      return dayKey(new Date(item.y, item.m, item.d)) === key;
+    });
+    if (!dayEvents.length) {
+      dueList.innerHTML = "";
+      dueEmpty.hidden = false;
+    } else {
+      dueEmpty.hidden = true;
+      dueList.innerHTML = dayEvents.map(function (item) {
+        return "<li class=\"event\"><span class=\"event-icon " + item.tone + "\" aria-hidden=\"true\"><i data-lucide=\"" + item.icon + "\"></i></span><div class=\"event-copy\"><strong>" + item.title + "</strong><span>" + item.detail + "</span></div></li>";
+      }).join("");
+      if (window.lucide) lucide.createIcons({ attrs: { "stroke-width": 2, "aria-hidden": "true" } });
+    }
+  }
+  function paintWeek() {
+    var start = new Date(selected);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() - 2);
+    var html = "";
+    for (var i = 0; i < 5; i++) {
+      var day = new Date(start);
+      day.setDate(start.getDate() + i);
+      var on = dayKey(day) === dayKey(selected);
+      var cls = "week-day" + (on ? " is-on" : "");
+      html += "<button class=\"" + cls + "\" type=\"button\" role=\"tab\" aria-selected=\"" + (on ? "true" : "false") + "\" data-y=\"" + day.getFullYear() + "\" data-m=\"" + day.getMonth() + "\" data-d=\"" + day.getDate() + "\"><span>" + day.toLocaleDateString("en", { weekday: "short" }) + "</span><strong>" + day.getDate() + "</strong></button>";
+    }
+    weekEl.innerHTML = html;
+  }
+  weekEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".week-day");
+    if (!btn) return;
+    selected = new Date(+btn.getAttribute("data-y"), +btn.getAttribute("data-m"), +btn.getAttribute("data-d"));
+    paintWeek();
+    paintEvents();
+  });
+  paintWeek();
+  paintEvents();
+  var note = document.getElementById("preview-note");
+  var noteTimer;
+  document.addEventListener("click", function (e) {
+    var action = e.target.closest("[data-action]");
+    if (!action) return;
+    e.preventDefault();
+    note.textContent = action.getAttribute("data-action") + " is not in this preview.";
+    note.hidden = false;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { note.hidden = true; }, 3200);
+  });
   document.querySelectorAll(".side a, .side button").forEach(function (el) {
     el.addEventListener("click", function () { setNav(false); });
   });

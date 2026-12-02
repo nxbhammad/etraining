@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.png" type="image/png">
+<title>Building Construction Safety Fundamentals — Student</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a2332;
+    --muted: #6b7c8d;
+    --line: #e5ebe8;
+    --ground: #f5f7f6;
+    --card: #ffffff;
+    --side: #0a1628;
+    --side-text: #c8d4e0;
+    --side-muted: #7d8fa3;
+    --green: #22a45a;
+    --green-dark: #1a8a4a;
+    --green-soft: #e8f7ee;
+    --red: #be123c;
+    --red-soft: #fff1f2;
+    --font: Outfit, "Segoe UI", sans-serif;
+    --ui: "Source Sans 3", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--ui); color: var(--ink); background: #fff;
+    display: grid; grid-template-columns: 240px 1fr; min-height: 100vh;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid #8db8ec; outline-offset: 2px; }
+  svg.lucide { width: 18px; height: 18px; stroke-width: 2; }
+
+  .side {
+    background: var(--side); color: #fff;
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px 18px 16px; border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 8px; background: #fff;
+    display: grid; place-items: center; overflow: hidden; flex: none;
+  }
+  .brand-mark img { width: 24px; height: 24px; object-fit: contain; }
+  .brand-copy { line-height: 1.15; }
+  .brand-name { font-family: var(--font); font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+  .brand-sub { margin-top: 2px; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--side-muted); }
+  .nav { flex: 1; overflow: auto; padding: 16px 12px; display: flex; flex-direction: column; gap: 18px; }
+  .nav-label {
+    margin: 0 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--side-muted);
+  }
+  .nav-group { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px;
+    padding: 0 12px; border: 0; border-radius: 8px; background: transparent;
+    color: var(--side-text); font-size: 14px; font-weight: 500; text-align: left;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.05); color: #fff; }
+  .nav-item.is-on { background: var(--green); color: #fff; }
+  .nav-item.is-on svg { stroke: #fff; }
+  .side-foot { padding: 12px 14px 18px; }
+  .report-btn {
+    width: 100%; min-height: 42px; border: 0; border-radius: 8px;
+    background: var(--green); color: #fff;
+    font-family: var(--font); font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .report-btn:hover { background: var(--green-dark); }
+
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px 28px; background: #fff; border-bottom: 1px solid var(--line);
+  }
+  .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .top-title {
+    margin: 0; font-family: var(--font); font-size: 18px; font-weight: 700;
+    letter-spacing: -.02em; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .top-right { display: flex; align-items: center; gap: 14px; flex: none; }
+  .icon-btn {
+    width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent;
+    color: var(--muted); display: grid; place-items: center;
+  }
+  .icon-btn:hover { background: var(--ground); color: var(--ink); }
+  .back-btn {
+    width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; color: var(--ink); display: grid; place-items: center; flex: none;
+  }
+  .back-btn:hover { background: var(--ground); }
+  .menu-btn, .side-close, .user-btn { display: none; }
+  .side-close { margin-left: auto; }
+  .nav-item.nav-mobile-only { display: none; }
+  .bottom-nav { display: none; }
+  .nav-backdrop[hidden] { display: none !important; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid #d5dee6;
+    background: #eef3f7; color: #5d6d7e;
+    display: grid; place-items: center; font-family: var(--font); font-size: 12px; font-weight: 700;
+  }
+
+  .content { padding: 22px 28px 36px; }
+  .crumb {
+    display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap;
+    margin: 0 0 14px;
+  }
+  .crumb a {
+    display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+    font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none;
+  }
+  .crumb a:hover { color: var(--green); }
+  .crumb a svg { width: 16px; height: 16px; flex: none; }
+  .crumb-sep { color: #b7c2cc; font-size: 14px; }
+  .crumb-current {
+    min-width: 0; max-width: 420px; font-size: 14px; font-weight: 700; color: var(--ink);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .note {
+    margin: 0 0 14px; padding: 10px 14px; border-radius: 12px;
+    background: #f6f7f9; font-size: 13px; font-weight: 600;
+  }
+
+  .course-layout {
+    display: grid; grid-template-columns: 320px minmax(0, 1fr);
+    gap: 24px; align-items: start;
+  }
+  .detail-rail {
+    position: sticky; top: 16px;
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff;
+  }
+  .cover {
+    border-radius: 14px; overflow: hidden; width: 100%;
+    aspect-ratio: 16 / 9; min-height: 0;
+    background:
+      linear-gradient(160deg, rgba(10,22,40,.35), rgba(10,22,40,.55)),
+      url("https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=600&q=80") center/cover;
+    display: grid; place-items: end start; padding: 12px; color: #fff;
+  }
+  .cover span {
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    background: rgba(0,0,0,.35); padding: 4px 8px; border-radius: 999px;
+  }
+  .company {
+    margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .detail-rail h2 {
+    margin: 0; font-family: var(--font); font-size: 18px; font-weight: 700;
+    letter-spacing: -.02em; line-height: 1.3;
+  }
+  .rail-facts {
+    margin: 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .rail-facts li {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 13px; font-weight: 650; color: #4b5563;
+  }
+  .rail-facts .label {
+    display: inline-flex; align-items: center; gap: 8px; color: var(--muted);
+  }
+  .rail-facts .label svg { width: 16px; height: 16px; flex: none; color: var(--ink); }
+  .rail-facts .value { color: var(--ink); text-align: right; }
+  .chips { display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 8px; border-radius: 999px; background: #f0f2f5;
+    font-size: 11px; font-weight: 650; color: #4b5563;
+    white-space: nowrap; flex: 0 1 auto; min-width: 0;
+  }
+  .chip svg { width: 12px; height: 12px; flex: none; }
+  .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+  }
+  .pill-ok { background: var(--green-soft); color: var(--green-dark); }
+  .pill-warn { background: #fff7ed; color: #c2410c; }
+  .pill-bad { background: var(--red-soft); color: var(--red); }
+  .pill-lock { background: #eef2f5; color: #6b7c8d; }
+  .progress-label {
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 12px; font-weight: 650; color: var(--muted);
+  }
+  .bar { height: 8px; border-radius: 99px; background: #dde3e8; overflow: hidden; }
+  .bar > span {
+    display: block; height: 100%; width: var(--progress, 0%);
+    background: var(--green); border-radius: 99px;
+    transition: width .35s ease;
+  }
+  .row-icon.is-done { background: var(--green-soft); color: var(--green-dark); }
+  .row-icon.is-now { background: #fff7ed; color: #c2410c; }
+  .btn {
+    height: 44px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0;
+  }
+  .btn-primary { background: var(--green); color: #fff; width: 100%; }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn-ghost:hover { background: var(--ground); }
+  .btn-sm { height: 36px; width: auto; padding: 0 12px; font-size: 13px; }
+  .meta-line {
+    margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12px; font-weight: 650; color: var(--muted); line-height: 1.45;
+  }
+  .meta-line .due { color: var(--red); font-weight: 700; }
+  .includes {
+    margin: 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .includes li {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 650; color: #4b5563;
+  }
+  .includes svg { width: 16px; height: 16px; color: var(--green-dark); flex: none; }
+  .path {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  }
+  .path-step {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 14px 16px; border-radius: 14px; background: #f0f2f5;
+  }
+  .path-step.done { background: var(--green-soft); }
+  .path-step.now { background: #fff; border: 1px solid var(--green); }
+  .path-num {
+    width: 28px; height: 28px; border-radius: 999px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; line-height: 1;
+    background: #fff; color: var(--ink);
+  }
+  .path-num svg { width: 14px; height: 14px; display: block; }
+  .path-step.done .path-num { background: var(--green); color: #fff; }
+  .path-step.now .path-num {
+    --ring: 50;
+    color: var(--green-dark);
+    background:
+      radial-gradient(circle closest-side, #fff calc(100% - 4px), transparent calc(100% - 3.5px)),
+      conic-gradient(var(--green) calc(var(--ring) * 1%), #dde3e8 0);
+  }
+  .path-step strong { display: block; font-size: 13px; font-weight: 700; }
+  .path-step > div > span { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); font-weight: 650; }
+
+  .course-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .block-title { margin: 0 0 10px; font-family: var(--font); font-size: 16px; font-weight: 700; }
+  .panel {
+    border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden;
+  }
+  .panel-head {
+    padding: 14px 16px; border-bottom: 1px solid var(--line);
+    font-family: var(--font); font-size: 14px; font-weight: 700;
+  }
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; border-top: 1px solid var(--line);
+  }
+  .panel .row:first-of-type { border-top: 0; }
+  .row-icon {
+    width: 40px; height: 40px; border-radius: 12px; flex: none;
+    display: grid; place-items: center; background: #f0f2f5; color: var(--ink);
+  }
+  .row-copy { min-width: 0; flex: 1; }
+  .row-copy strong { display: block; font-size: 14px; font-weight: 700; }
+  .row-copy span { display: block; margin-top: 2px; font-size: 12px; font-weight: 650; color: var(--muted); }
+  .side-card {
+    padding: 16px; border-radius: 16px; background: #f3f4f6;
+  }
+  .side-card h3 { margin: 0 0 8px; font-family: var(--font); font-size: 14px; font-weight: 700; }
+  .side-card p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .side-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .side-list li {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 12px; background: #fff;
+    font-size: 13px; font-weight: 650;
+  }
+  .rate {
+    padding: 14px 16px; border: 1px dashed var(--line); border-radius: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    color: var(--muted); font-size: 13px; font-weight: 650;
+  }
+  .rate strong { color: var(--ink); font-family: var(--font); }
+
+  @media (max-width: 1100px) {
+    .course-layout { grid-template-columns: 1fr; }
+    .detail-rail { position: static; }
+    .path { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 800px) {
+    body { grid-template-columns: 1fr; padding-bottom: 76px; }
+    .menu-btn { display: grid; width: 40px; height: 40px; flex: none; }
+    .side-close { display: grid; width: 40px; height: 40px; background: transparent; color: #fff; }
+    .side {
+      position: fixed; z-index: 40; top: 0; left: 0; width: min(280px, 86vw); height: 100vh;
+      transform: translateX(-105%); transition: transform .2s ease;
+    }
+    body.nav-open .side { transform: none; box-shadow: 12px 0 32px rgba(0,0,0,.25); }
+    .nav-backdrop { position: fixed; inset: 0; z-index: 35; background: rgba(10, 22, 40, .45); }
+    .nav-item { min-height: 44px; }
+    .nav-item.nav-mobile-only { display: flex; }
+    .content, .topbar { padding-left: 16px; padding-right: 16px; }
+    .crumb-current { max-width: 46vw; }
+    .bottom-nav {
+      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      background: #fff; border-top: 1px solid var(--line);
+      padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav a, .bottom-nav button {
+      flex: 1; min-width: 0; min-height: 52px; border: 0; background: transparent;
+      color: var(--muted); display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 2px; font-size: 11px; font-weight: 650;
+      font-family: inherit; text-decoration: none; cursor: pointer;
+    }
+    .bottom-nav svg { width: 20px; height: 20px; }
+    .bottom-nav .is-on { color: var(--green-dark); }
+    .btn { min-height: 44px; }
+    .row { flex-wrap: wrap; }
+    .row .btn { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+  <aside class="side" aria-label="Student navigation">
+    <div class="brand">
+      <span class="brand-mark"><img src="etraining-logo.png" alt=""></span>
+      <div class="brand-copy">
+        <div class="brand-name">eTraining</div>
+        <div class="brand-sub">Learning Platform</div>
+      </div>
+      <button class="icon-btn side-close" type="button" id="side-close" aria-label="Close menu">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">
+        <p class="nav-label">Menu</p>
+        <a class="nav-item" href="dashboard-student.html"><i data-lucide="home"></i> Home</a>
+        <button class="nav-item is-on" type="button"><i data-lucide="book-open"></i> My Courses</button>
+        <button class="nav-item" type="button"><i data-lucide="calendar"></i> Calendar</button>
+        <button class="nav-item" type="button"><i data-lucide="award"></i> Certificates</button>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Account</p>
+        <button class="nav-item" type="button"><i data-lucide="user-round"></i> My Profile</button>
+        <button class="nav-item" type="button" data-action="Contact Support"><i data-lucide="life-buoy"></i> Contact Support</button>
+        <a class="nav-item nav-mobile-only" href="sign-in-on-action.html"><i data-lucide="log-out"></i> Sign out</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <button class="report-btn" type="button" data-action="Report Issue"><i data-lucide="message-circle"></i> Report Issue</button>
+    </div>
+  </aside>
+  <div class="nav-backdrop" id="nav-backdrop" hidden></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+          <i data-lucide="menu"></i>
+        </button>
+        <h1 class="top-title">Building Construction Safety Fundamentals</h1>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" type="button" aria-label="Notifications"><i data-lucide="bell"></i></button>
+        <span class="avatar" aria-label="Account">ST</span>
+      </div>
+    </header>
+
+    <div class="content" id="course-page">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="dashboard-student.html"><i data-lucide="chevron-left"></i> My Courses</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">Building Construction Safety Fundamentals</span>
+      </nav>
+      <p class="note" id="preview-note" hidden></p>
+
+      <div class="course-layout">
+        <aside class="detail-rail" aria-label="Course detail">
+          <div class="cover" role="img" aria-label="Construction safety course cover">
+            <span>Excavation</span>
+          </div>
+          <p class="company">BrightPath Learning Solutions</p>
+          <h2>Building Construction Safety Fundamentals</h2>
+          <div class="chips">
+            <span class="chip"><i data-lucide="globe"></i> English</span>
+            <span class="chip"><i data-lucide="layers"></i> Excavation</span>
+            <span class="chip"><i data-lucide="award"></i> Certificate</span>
+          </div>
+          <ul class="rail-facts" aria-label="Course details">
+            <li>
+              <span class="label"><i data-lucide="circle-dot"></i> Status</span>
+              <span class="value"><span class="pill pill-warn" id="course-status">In progress</span></span>
+            </li>
+            <li>
+              <span class="label"><i data-lucide="building-2"></i> Provider</span>
+              <span class="value">eTraining</span>
+            </li>
+          </ul>
+          <div>
+            <div class="progress-label"><span>Module progress</span><span id="progress-count">5/10</span></div>
+            <div class="bar" id="progress-bar" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" aria-label="Module progress 5 of 10" style="--progress: 50%"><span></span></div>
+          </div>
+          <button class="btn btn-primary" type="button" id="rail-cta" data-module-action>Continue Module</button>
+          <p class="meta-line"><span class="due">Due Sep 1, 2026 · Overdue</span><span>Last accessed Nov 28, 2026</span></p>
+          <ul class="includes" aria-label="This course includes">
+            <li><i data-lucide="book-open"></i> 10 modules</li>
+            <li><i data-lucide="clipboard-check"></i> Final exam</li>
+            <li><i data-lucide="award"></i> Certificate of completion</li>
+          </ul>
+        </aside>
+
+        <div class="course-main">
+          <section class="path" aria-label="Completion requirements">
+            <div class="path-step now" id="path-modules">
+              <span class="path-num" id="path-modules-num" style="--ring: 50" aria-label="Modules 50% complete">1</span>
+              <div><strong>Complete modules</strong><span id="path-modules-meta">5 of 10 finished</span></div>
+            </div>
+            <div class="path-step" id="path-exam">
+              <span class="path-num" id="path-exam-num">2</span>
+              <div><strong>Pass the exam</strong><span id="path-exam-meta">Unlocks after modules</span></div>
+            </div>
+            <div class="path-step" id="path-cert">
+              <span class="path-num">3</span>
+              <div><strong>Unlock certificate</strong><span>After you pass</span></div>
+            </div>
+          </section>
+
+          <section>
+            <h2 class="block-title">General</h2>
+            <div class="side-card">
+              <ul class="side-list">
+                <li>
+                  <span>Announcements</span>
+                  <button class="btn btn-ghost btn-sm" type="button" data-action="View announcements">View</button>
+                </li>
+                <li>
+                  <span>Resources</span>
+                  <button class="btn btn-ghost btn-sm" type="button" data-action="View resources">View</button>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section>
+            <h2 class="block-title">Modules</h2>
+            <div class="panel" id="modules-panel">
+              <div class="row" data-module="1" data-status="done">
+                <span class="row-icon is-done" aria-hidden="true"><i data-lucide="check"></i></span>
+                <div class="row-copy">
+                  <strong>Module 1 · Site hazards</strong>
+                  <span>Completed</span>
+                </div>
+                <span class="pill pill-ok">Done</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-action="Review Module 1">Review</button>
+              </div>
+              <div class="row" data-module="2" data-status="done">
+                <span class="row-icon is-done" aria-hidden="true"><i data-lucide="check"></i></span>
+                <div class="row-copy">
+                  <strong>Module 2 · Protective equipment</strong>
+                  <span>Completed</span>
+                </div>
+                <span class="pill pill-ok">Done</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-action="Review Module 2">Review</button>
+              </div>
+              <div class="row" data-module="3" data-status="done">
+                <span class="row-icon is-done" aria-hidden="true"><i data-lucide="check"></i></span>
+                <div class="row-copy">
+                  <strong>Module 3 · Excavation basics</strong>
+                  <span>Completed</span>
+                </div>
+                <span class="pill pill-ok">Done</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-action="Review Module 3">Review</button>
+              </div>
+              <div class="row" data-module="4" data-status="done">
+                <span class="row-icon is-done" aria-hidden="true"><i data-lucide="check"></i></span>
+                <div class="row-copy">
+                  <strong>Module 4 · Fall protection</strong>
+                  <span>Completed</span>
+                </div>
+                <span class="pill pill-ok">Done</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-action="Review Module 4">Review</button>
+              </div>
+              <div class="row" data-module="5" data-status="done">
+                <span class="row-icon is-done" aria-hidden="true"><i data-lucide="check"></i></span>
+                <div class="row-copy">
+                  <strong>Module 5 · Equipment safety</strong>
+                  <span>Completed</span>
+                </div>
+                <span class="pill pill-ok">Done</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-action="Review Module 5">Review</button>
+              </div>
+              <div class="row" data-module="6" data-status="now">
+                <span class="row-icon is-now" aria-hidden="true"><i data-lucide="play"></i></span>
+                <div class="row-copy">
+                  <strong>Module 6 · Emergency procedures</strong>
+                  <span>In progress · 40% complete</span>
+                </div>
+                <span class="pill pill-warn">Ongoing</span>
+                <button class="btn btn-primary btn-sm" type="button" data-module-action>Continue</button>
+              </div>
+              <div class="row" data-module="7" data-status="locked">
+                <span class="row-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+                <div class="row-copy">
+                  <strong>Module 7 · Hazard communication</strong>
+                  <span>Locked until Module 6 is complete</span>
+                </div>
+                <span class="pill pill-lock">Upcoming</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-module-action disabled>Start</button>
+              </div>
+              <div class="row" data-module="8" data-status="locked">
+                <span class="row-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+                <div class="row-copy">
+                  <strong>Module 8 · Scaffolding safety</strong>
+                  <span>Not started</span>
+                </div>
+                <span class="pill pill-lock">Upcoming</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-module-action disabled>Start</button>
+              </div>
+              <div class="row" data-module="9" data-status="locked">
+                <span class="row-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+                <div class="row-copy">
+                  <strong>Module 9 · Electrical hazards</strong>
+                  <span>Not started</span>
+                </div>
+                <span class="pill pill-lock">Upcoming</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-module-action disabled>Start</button>
+              </div>
+              <div class="row" data-module="10" data-status="locked">
+                <span class="row-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+                <div class="row-copy">
+                  <strong>Module 10 · Final review</strong>
+                  <span>Not started</span>
+                </div>
+                <span class="pill pill-lock">Upcoming</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-module-action disabled>Start</button>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2 class="block-title">Exam &amp; certificate</h2>
+            <div class="panel">
+              <div class="row" id="exam-row">
+                <span class="row-icon" aria-hidden="true"><i data-lucide="clipboard-check"></i></span>
+                <div class="row-copy">
+                  <strong>Final Exam</strong>
+                  <span id="exam-meta">Available after all modules are complete</span>
+                </div>
+                <span class="pill pill-lock" id="exam-pill">Locked</span>
+                <button class="btn btn-ghost btn-sm" type="button" id="exam-btn" data-action="Take the final exam" disabled>Take Test</button>
+              </div>
+              <div class="row">
+                <span class="row-icon" aria-hidden="true"><i data-lucide="award"></i></span>
+                <div class="row-copy">
+                  <strong>Certificate of Completion</strong>
+                  <span>Unlocks when you pass the exam</span>
+                </div>
+                <span class="pill pill-lock">Locked</span>
+                <button class="btn btn-ghost btn-sm" type="button" disabled>View</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="rate">
+            <div><strong>Rate this course</strong><br>Available after you finish the exam.</div>
+            <button class="btn btn-ghost btn-sm" type="button" disabled>Submit rating</button>
+          </div>
+
+          <div class="side-card">
+            <h3>Need help?</h3>
+            <p>Questions about this course or your exam attempt? Contact support.</p>
+            <button class="btn btn-primary" type="button" data-action="Contact Support">Contact Support</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Primary">
+    <a href="dashboard-student.html"><i data-lucide="home"></i><span>Home</span></a>
+    <button type="button" class="is-on"><i data-lucide="book-open"></i><span>My Courses</span></button>
+    <button type="button"><i data-lucide="calendar"></i><span>Calendar</span></button>
+    <button type="button"><i data-lucide="award"></i><span>Certificates</span></button>
+  </nav>
+
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+<script>
+  lucide.createIcons({ attrs: { "stroke-width": 2, "aria-hidden": "true" } });
+</script>
+<script>
+(function () {
+  var TOTAL = 10;
+  var completed = 5;
+  var current = 6;
+
+  var menuBtn = document.getElementById("menu-btn");
+  var backdrop = document.getElementById("nav-backdrop");
+  var note = document.getElementById("preview-note");
+  var noteTimer;
+  var progressCount = document.getElementById("progress-count");
+  var progressBar = document.getElementById("progress-bar");
+  var railCta = document.getElementById("rail-cta");
+  var pathModules = document.getElementById("path-modules");
+  var pathModulesNum = document.getElementById("path-modules-num");
+  var pathModulesMeta = document.getElementById("path-modules-meta");
+  var pathExam = document.getElementById("path-exam");
+  var pathExamNum = document.getElementById("path-exam-num");
+  var pathExamMeta = document.getElementById("path-exam-meta");
+  var examMeta = document.getElementById("exam-meta");
+  var examPill = document.getElementById("exam-pill");
+  var examBtn = document.getElementById("exam-btn");
+  var courseStatus = document.getElementById("course-status");
+
+  function refreshIcons() {
+    if (window.lucide) lucide.createIcons({ attrs: { "stroke-width": 2, "aria-hidden": "true" } });
+  }
+
+  function rowFor(n) {
+    return document.querySelector('[data-module="' + n + '"]');
+  }
+
+  function setIcon(el, name, className) {
+    el.className = "row-icon" + (className ? " " + className : "");
+    el.innerHTML = '<i data-lucide="' + name + '"></i>';
+  }
+
+  function markDone(n) {
+    var row = rowFor(n);
+    if (!row) return;
+    row.setAttribute("data-status", "done");
+    setIcon(row.querySelector(".row-icon"), "check", "is-done");
+    row.querySelector(".row-copy span").textContent = "Completed";
+    var pill = row.querySelector(".pill");
+    pill.className = "pill pill-ok";
+    pill.textContent = "Done";
+    var btn = row.querySelector("button");
+    btn.className = "btn btn-ghost btn-sm";
+    btn.textContent = "Review";
+    btn.disabled = false;
+    btn.removeAttribute("data-module-action");
+    btn.setAttribute("data-action", "Review Module " + n);
+  }
+
+  function markNow(n) {
+    var row = rowFor(n);
+    if (!row) return;
+    row.setAttribute("data-status", "now");
+    setIcon(row.querySelector(".row-icon"), "play", "is-now");
+    row.querySelector(".row-copy span").textContent = "In progress";
+    var pill = row.querySelector(".pill");
+    pill.className = "pill pill-warn";
+    pill.textContent = "Ongoing";
+    var btn = row.querySelector("button");
+    btn.className = "btn btn-primary btn-sm";
+    btn.textContent = "Continue";
+    btn.disabled = false;
+    btn.removeAttribute("data-action");
+    btn.setAttribute("data-module-action", "");
+  }
+
+  function updateProgress() {
+    var pct = Math.round((completed / TOTAL) * 100);
+    progressCount.textContent = completed + "/" + TOTAL;
+    progressBar.style.setProperty("--progress", pct + "%");
+    progressBar.setAttribute("aria-valuenow", String(pct));
+    progressBar.setAttribute("aria-label", "Module progress " + completed + " of " + TOTAL);
+    pathModulesNum.style.setProperty("--ring", String(pct));
+    pathModulesNum.setAttribute("aria-label", "Modules " + pct + "% complete");
+    pathModulesMeta.textContent = completed === TOTAL
+      ? "All 10 finished"
+      : completed + " of " + TOTAL + " finished";
+
+    if (completed === TOTAL) {
+      pathModules.className = "path-step done";
+      pathModulesNum.removeAttribute("style");
+      pathModulesNum.innerHTML = '<i data-lucide="check"></i>';
+      pathModulesNum.removeAttribute("aria-label");
+      pathExam.className = "path-step now";
+      pathExamMeta.textContent = "Ready to take";
+      railCta.textContent = "Take Test";
+      railCta.removeAttribute("data-module-action");
+      railCta.setAttribute("data-action", "Take the final exam");
+      examMeta.textContent = "All modules complete · Exam ready";
+      examPill.className = "pill pill-warn";
+      examPill.textContent = "Ready";
+      examBtn.disabled = false;
+      examBtn.className = "btn btn-primary btn-sm";
+      if (courseStatus) {
+        courseStatus.className = "pill pill-ok";
+        courseStatus.textContent = "Ready for exam";
+      }
+    } else {
+      railCta.textContent = "Continue Module";
+      railCta.setAttribute("data-module-action", "");
+      railCta.removeAttribute("data-action");
+      if (courseStatus) {
+        courseStatus.className = "pill pill-warn";
+        courseStatus.textContent = "In progress";
+      }
+    }
+  }
+
+  function completeCurrent() {
+    if (completed >= TOTAL || current > TOTAL) return;
+    markDone(current);
+    completed += 1;
+    current += 1;
+    if (current <= TOTAL) markNow(current);
+    updateProgress();
+    refreshIcons();
+  }
+
+  if (menuBtn && backdrop) {
+    function setNav(open) {
+      document.body.classList.toggle("nav-open", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      backdrop.hidden = !open;
+    }
+    menuBtn.addEventListener("click", function () {
+      setNav(!document.body.classList.contains("nav-open"));
+    });
+    backdrop.addEventListener("click", function () { setNav(false); });
+    document.querySelectorAll(".side a, .side button").forEach(function (el) {
+      el.addEventListener("click", function () { setNav(false); });
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var moduleBtn = e.target.closest("[data-module-action]");
+    if (moduleBtn && !moduleBtn.disabled) {
+      e.preventDefault();
+      completeCurrent();
+      return;
+    }
+    var action = e.target.closest("[data-action]");
+    if (!action || action.disabled) return;
+    e.preventDefault();
+    note.textContent = action.getAttribute("data-action") + " is not in this preview.";
+    note.hidden = false;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { note.hidden = true; }, 3200);
+  });
+})();
+</script>
+</body>
+</html>

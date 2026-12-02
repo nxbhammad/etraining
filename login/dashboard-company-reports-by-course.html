@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.png" type="image/png">
+<title>Status by course — Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a2332; --muted:#6b7c8d; --muted-2:#8a97a8;
+  --ground:#f5f7f6; --line:#e5ebe8; --line-2:#eef1f5;
+  --side:#0a1628; --side-text:#c8d4e0; --side-muted:#7d8fa3;
+  --green:#22a45a; --green-dark:#1a8a4a; --green-soft:#e8f7ee;
+  --s-done:#22a45a; --s-prog:#3b5a80; --s-none:#eb6f64; --s-exp-soon:#f0a020; --s-expired:#b8322a;
+  --font:Outfit,"Segoe UI",sans-serif;
+  --ui:"Source Sans 3","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--ui);color:var(--ink);background:var(--ground);
+  display:grid;grid-template-columns:240px 1fr;min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #8db8ec;outline-offset:2px}
+svg.lucide{width:18px;height:18px;stroke-width:2}
+
+.side{
+  background:var(--side);color:#fff;
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.06);
+}
+.brand-mark{
+  width:36px;height:36px;border-radius:8px;background:#fff;
+  display:grid;place-items:center;overflow:hidden;flex:none;
+}
+.brand-mark img{width:24px;height:24px;object-fit:contain}
+.brand-name{font-family:var(--font);font-size:15px;font-weight:700;letter-spacing:-.02em}
+.brand-sub{margin-top:2px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--side-muted)}
+.nav{flex:1;overflow:auto;padding:16px 12px;display:flex;flex-direction:column;gap:18px}
+.nav-label{margin:0 10px 6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--side-muted)}
+.nav-group{display:flex;flex-direction:column;gap:2px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:40px;
+  padding:0 12px;border:0;border-radius:8px;background:transparent;
+  color:var(--side-text);font-size:14px;font-weight:500;text-align:left;
+}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-item.is-on{background:var(--green);color:#fff}
+.side-foot{padding:12px 14px 18px}
+.report-btn{
+  width:100%;min-height:42px;border:0;border-radius:8px;background:var(--green);color:#fff;
+  font-family:var(--font);font-size:14px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.report-btn:hover{background:var(--green-dark)}
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px 28px;background:#fff;border-bottom:1px solid var(--line);
+}
+.top-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.top-title{margin:0;font-family:var(--font);font-size:22px;font-weight:700;letter-spacing:-.02em}
+.top-right{display:flex;align-items:center;gap:16px}
+.avatar{
+  width:36px;height:36px;border-radius:50%;border:1px solid #d5dee6;background:#eef3f7;color:#5d6d7e;
+  display:grid;place-items:center;font-family:var(--font);font-size:12px;font-weight:700;
+}
+.icon-btn{
+  width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--muted);
+  display:grid;place-items:center;
+}
+.icon-btn:hover{background:var(--ground);color:var(--ink)}
+.menu-btn,.side-close,.bottom-nav{display:none}
+.side-close{margin-left:auto}
+.nav-item.nav-mobile-only{display:none}
+.nav-backdrop[hidden]{display:none!important}
+
+.content{padding:20px 28px 36px;display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
+.crumb{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:13px;font-weight:600;color:var(--muted);
+}
+.crumb a{color:var(--green)}
+.crumb a:hover{text-decoration:underline;color:var(--green-dark)}
+.crumb .sep{color:#c0cad4}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page-h h2{margin:0;font-family:var(--font);font-size:28px;font-weight:700;letter-spacing:-.02em}
+.page-h p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:52ch}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{
+  position:relative;flex:1;min-width:200px;max-width:360px;
+}
+.search input{
+  width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px 0 38px;background:#fff;
+}
+.search svg{position:absolute;left:12px;top:12px;width:16px;height:16px;color:var(--muted)}
+.btn{
+  height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.btn:hover{background:var(--ground)}
+.btn.solid{background:var(--green);border-color:var(--green);color:#fff}
+.btn.solid:hover{background:var(--green-dark);border-color:var(--green-dark)}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:14px}
+.card-h{padding:18px 20px 8px}
+.card-h h3{margin:0;font-family:var(--font);font-size:18px;font-weight:700}
+.card-h p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.card-b{padding:8px 20px 20px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.hbar-row{
+  display:grid;grid-template-columns:minmax(140px,280px) 1fr 88px;gap:12px;align-items:center;
+  padding:8px 0;font-size:13px;border-bottom:1px solid var(--line-2);
+}
+.hbar-row:last-child{border-bottom:0}
+.hbar-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.hbar{display:flex;gap:2px;height:14px}
+.hbar div{height:100%;min-width:3px;cursor:pointer}
+.hbar div:first-child{border-radius:4px 0 0 4px}
+.hbar div:last-child{border-radius:0 4px 4px 0}
+.hbar-row .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px}
+.hbar-row .v .od{color:#b8322a;font-weight:700}
+.od{color:#b8322a;font-weight:700}
+
+.list-card{padding:0}
+.list-tools{display:flex;gap:10px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list-tools .search{max-width:none;flex:1}
+.tbl-wrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;min-width:760px}
+table.t th,table.t td{padding:14px 16px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:middle;font-size:13.5px}
+table.t th{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:#fafbfc}
+table.t td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.t .course-name{font-weight:650;color:var(--ink)}
+.mini-bar{display:flex;gap:2px;height:10px;min-width:120px}
+.mini-bar div{height:100%;min-width:2px}
+.mini-bar div:first-child{border-radius:3px 0 0 3px}
+.mini-bar div:last-child{border-radius:0 3px 3px 0}
+.counts{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.counts b{color:var(--ink);font-weight:700}
+.st-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.empty{padding:36px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);margin-bottom:4px;font-family:var(--font)}
+
+.ctip{
+  position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;
+  padding:8px 10px;border-radius:8px;z-index:100;display:none;line-height:1.45;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+.ctip b{font-weight:600}
+
+.course-cards{display:none;padding:12px;gap:8px}
+
+@media (max-width:800px){
+  body{grid-template-columns:1fr;padding-bottom:76px}
+  .menu-btn{display:grid;width:40px;height:40px;flex:none}
+  .side-close{display:grid;width:40px;height:40px;background:transparent;color:#fff}
+  .side{
+    position:fixed;z-index:40;top:0;left:0;width:min(280px,86vw);height:100vh;
+    transform:translateX(-105%);transition:transform .2s ease;
+  }
+  body.nav-open .side{transform:none;box-shadow:12px 0 32px rgba(0,0,0,.25)}
+  .nav-backdrop{position:fixed;inset:0;z-index:35;background:rgba(10,22,40,.45)}
+  .nav-item{min-height:44px}
+  .nav-item.nav-mobile-only{display:flex}
+  .content,.topbar{padding-left:16px;padding-right:16px}
+  .top-title{font-size:18px}
+  .page-h h2{font-size:22px}
+  .bottom-nav{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;
+    background:#fff;border-top:1px solid var(--line);
+    padding:4px 2px calc(4px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav a,.bottom-nav button{
+    flex:1;min-width:0;min-height:52px;border:0;background:transparent;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:11px;font-weight:650;font-family:inherit;
+  }
+  .bottom-nav svg{width:20px;height:20px}
+  .bottom-nav .is-on{color:var(--green-dark)}
+  .hbar-row{grid-template-columns:1fr;gap:6px}
+  .hbar-row .v{text-align:left}
+  .tbl-wrap{display:none}
+  .course-cards{display:flex;flex-direction:column}
+  .course-card{
+    border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .course-card h4{margin:0;font-family:var(--font);font-size:15px;font-weight:650;line-height:1.3}
+  .course-card .meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
+}
+</style>
+</head>
+<body>
+  <aside class="side" aria-label="Company admin navigation">
+    <div class="brand">
+      <span class="brand-mark"><img src="etraining-logo.png" alt=""></span>
+      <div>
+        <div class="brand-name">eTraining</div>
+        <div class="brand-sub">Learning Platform</div>
+      </div>
+      <button class="icon-btn side-close" type="button" id="side-close" aria-label="Close menu">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">
+        <p class="nav-label">Menu</p>
+        <a class="nav-item" href="dashboard-company-admin.html"><i data-lucide="home"></i> Home</a>
+        <a class="nav-item" href="dashboard-company-courses.html"><i data-lucide="book-open"></i> Courses</a>
+        <a class="nav-item" href="dashboard-company-users.html"><i data-lucide="users"></i> Users</a>
+        <button class="nav-item" type="button"><i data-lucide="calendar"></i> Calendar</button>
+        <a class="nav-item is-on" href="dashboard-company-reports.html"><i data-lucide="chart-column"></i> Reports</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Company Setup</p>
+        <button class="nav-item" type="button"><i data-lucide="layout-grid"></i> Student Attributes</button>
+        <button class="nav-item" type="button"><i data-lucide="settings"></i> Company Settings</button>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Account</p>
+        <button class="nav-item" type="button"><i data-lucide="user-round"></i> My Profile</button>
+        <button class="nav-item" type="button"><i data-lucide="life-buoy"></i> Contact Support</button>
+        <a class="nav-item nav-mobile-only" href="sign-in-on-action.html"><i data-lucide="log-out"></i> Sign out</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <button class="report-btn" type="button"><i data-lucide="message-circle"></i> Report Issue</button>
+    </div>
+  </aside>
+  <div class="nav-backdrop" id="nav-backdrop" hidden></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+          <i data-lucide="menu"></i>
+        </button>
+        <h1 class="top-title">Reports</h1>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" type="button" aria-label="Notifications"><i data-lucide="bell"></i></button>
+        <span class="avatar" aria-label="Account">AU</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="dashboard-company-reports.html">Reports</a>
+        <span class="sep">/</span>
+        <span>Status by course</span>
+      </nav>
+
+      <div class="page-h">
+        <div>
+          <h2>Status by course</h2>
+          <p>Every course in the current company view, sorted by most overdue. Use search to narrow the listing.</p>
+        </div>
+        <div class="tools">
+          <a class="btn" href="dashboard-company-reports.html"><i data-lucide="arrow-left"></i> Back to Overview</a>
+          <button class="btn solid" type="button" id="exportBtn"><i data-lucide="download"></i> Export</button>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="chart-title">
+        <div class="card-h">
+          <h3 id="chart-title">Status mix by course</h3>
+          <p id="chartSub">All courses · sorted by overdue</p>
+        </div>
+        <div class="card-b">
+          <div class="legend" id="legend"></div>
+          <div id="chart"></div>
+        </div>
+      </section>
+
+      <section class="card list-card" aria-labelledby="list-title">
+        <div class="card-h" style="padding-bottom:0">
+          <h3 id="list-title">Course listing</h3>
+          <p id="listSub"></p>
+        </div>
+        <div class="list-tools">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="search" type="search" placeholder="Search courses" aria-label="Search courses">
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="t" id="table">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Status mix</th>
+                <th class="num">Assignments</th>
+                <th class="num">Completed</th>
+                <th class="num">In progress</th>
+                <th class="num">Not started</th>
+                <th class="num">Expiring</th>
+                <th class="num">Expired</th>
+                <th class="num">Overdue</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="course-cards" id="cards" aria-live="polite"></div>
+        <div class="empty" id="empty" hidden><b>No courses match</b>Try another search.</div>
+      </section>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Primary">
+      <a href="dashboard-company-admin.html"><i data-lucide="home"></i><span>Home</span></a>
+      <a href="dashboard-company-courses.html"><i data-lucide="book-open"></i><span>Courses</span></a>
+      <a href="dashboard-company-users.html"><i data-lucide="users"></i><span>Users</span></a>
+      <button type="button"><i data-lucide="calendar"></i><span>Calendar</span></button>
+      <a href="dashboard-company-reports.html" class="is-on"><i data-lucide="chart-column"></i><span>Reports</span></a>
+    </nav>
+  </div>
+
+  <div class="ctip" id="ctip"></div>
+
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+<script>
+lucide.createIcons({attrs:{"stroke-width":2,"aria-hidden":"true"}});
+
+const STATUS={
+  done:{label:'Completed',color:'var(--s-done)'},
+  prog:{label:'In progress',color:'var(--s-prog)'},
+  none:{label:'Not started',color:'var(--s-none)'},
+  soon:{label:'Expiring soon',color:'var(--s-exp-soon)'},
+  expired:{label:'Expired',color:'var(--s-expired)'}
+};
+const ORDER=['done','prog','soon','none','expired'];
+const COURSES=[
+  'Advanced Data Analytics & Business Intelligence',
+  'Building Automation & Smart Facility Controls',
+  'Building Construction Safety Fundamentals',
+  'Commercial Building Energy Efficiency & Sustainability',
+  'Commercial Building Safety & Compliance',
+  'Construction Materials & Methods',
+  'Electrical Systems & Maintenance in Commercial Facilities',
+  'Facility Management & Operations',
+  'Fire Safety Systems & Emergency Preparedness',
+  'HVAC Systems Management for Commercial Buildings',
+  'Indoor Air Quality Management',
+  'Plumbing Systems in Commercial Buildings',
+  'Preventive Maintenance Planning',
+  'Security Systems & Access Control Management',
+  'Back Safety in Construction Environments'
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function hash(s){let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)} return h>>>0}
+function courseStats(name){
+  const h=hash(name);
+  let rem=8+(h%10);
+  const done=Math.min(rem,Math.floor(rem*((h%40)+15)/100)); rem-=done;
+  const expired=Math.min(rem,(h>>3)%3); rem-=expired;
+  const soon=Math.min(rem,(h>>5)%2); rem-=soon;
+  const prog=Math.min(rem,Math.floor(rem*((h>>7)%50+25)/100)); rem-=prog;
+  const none=rem;
+  const c={done,prog,none,soon,expired};
+  const t=done+prog+none+soon+expired;
+  const od=Math.min(t,none+Math.floor(prog*.55)+((h>>9)%4));
+  return {name,c,t,od};
+}
+
+const ALL=COURSES.map(courseStats).sort((a,b)=>b.od-a.od || a.name.localeCompare(b.name));
+let q='';
+
+const tip=$('#ctip');
+function showTip(e,html){
+  tip.innerHTML=html; tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+14,innerWidth-240)+'px';
+  tip.style.top=(e.clientY+14)+'px';
+}
+function hideTip(){tip.style.display='none'}
+
+function stackedRow(row){
+  const {name,c,t,od}=row;
+  const segs=ORDER.filter(k=>c[k]>0).map(k=>
+    `<div style="flex:${c[k]};background:${STATUS[k].color}" data-t="<b>${esc(name)}</b><br>${STATUS[k].label}: ${c[k]} (${Math.round(c[k]/t*100)}%)"></div>`
+  ).join('');
+  return `<div class="hbar-row">
+    <div class="nm" title="${esc(name)}">${esc(name)}</div>
+    <div class="hbar">${segs||'<div style="flex:1;background:#eef1f5"></div>'}</div>
+    <div class="v"><span class="${od?'od':''}">${od}</span> overdue</div>
+  </div>`;
+}
+
+function miniBar(c,t){
+  return `<div class="mini-bar" aria-hidden="true">${ORDER.filter(k=>c[k]>0).map(k=>
+    `<div style="flex:${c[k]};background:${STATUS[k].color}"></div>`
+  ).join('')||'<div style="flex:1;background:#eef1f5"></div>'}</div>`;
+}
+
+function filtered(){
+  const term=q.trim().toLowerCase();
+  return term? ALL.filter(r=>r.name.toLowerCase().includes(term)) : ALL;
+}
+
+function renderChart(list){
+  $('#legend').innerHTML=ORDER.map(k=>`<span><i style="background:${STATUS[k].color}"></i>${STATUS[k].label}</span>`).join('');
+  $('#chartSub').textContent=`${list.length} course${list.length!==1?'s':''} · sorted by most overdue`;
+  $('#chart').innerHTML=list.length
+    ? list.map(stackedRow).join('')
+    : '<div class="empty"><b>No courses</b>Try another search.</div>';
+  $('#chart').querySelectorAll('[data-t]').forEach(el=>{
+    el.onmousemove=e=>showTip(e,el.dataset.t);
+    el.onmouseleave=hideTip;
+  });
+}
+
+function renderList(list){
+  $('#listSub').textContent=`${list.length} of ${ALL.length} courses`;
+  const empty=list.length===0;
+  $('#empty').hidden=!empty;
+  $('#tbody').parentElement.parentElement.style.display=empty?'none':'';
+  $('#cards').style.display='';
+  if(empty){
+    $('#tbody').innerHTML='';
+    $('#cards').innerHTML='';
+    if(window.matchMedia('(max-width:800px)').matches) $('#cards').style.display='none';
+    return;
+  }
+
+  $('#tbody').innerHTML=list.map(r=>`<tr>
+    <td><div class="course-name">${esc(r.name)}</div></td>
+    <td>${miniBar(r.c,r.t)}</td>
+    <td class="num">${r.t}</td>
+    <td class="num">${r.c.done}</td>
+    <td class="num">${r.c.prog}</td>
+    <td class="num">${r.c.none}</td>
+    <td class="num">${r.c.soon}</td>
+    <td class="num">${r.c.expired}</td>
+    <td class="num ${r.od?'od':''}">${r.od}</td>
+  </tr>`).join('');
+
+  $('#cards').innerHTML=list.map(r=>`<article class="course-card">
+    <h4>${esc(r.name)}</h4>
+    ${miniBar(r.c,r.t)}
+    <div class="counts">
+      <span><i class="st-dot" style="background:${STATUS.done.color}"></i> <b>${r.c.done}</b> done</span>
+      <span><i class="st-dot" style="background:${STATUS.prog.color}"></i> <b>${r.c.prog}</b> in prog</span>
+      <span><i class="st-dot" style="background:${STATUS.none.color}"></i> <b>${r.c.none}</b> not started</span>
+      <span><i class="st-dot" style="background:${STATUS.soon.color}"></i> <b>${r.c.soon}</b> soon</span>
+      <span><i class="st-dot" style="background:${STATUS.expired.color}"></i> <b>${r.c.expired}</b> expired</span>
+    </div>
+    <div class="meta"><span>${r.t} assignments</span><span class="${r.od?'od':''}">${r.od} overdue</span></div>
+  </article>`).join('');
+}
+
+function render(){
+  const list=filtered();
+  renderChart(list);
+  renderList(list);
+}
+
+$('#search').oninput=e=>{q=e.target.value;render()};
+$('#exportBtn').onclick=()=>alert('Exporting status-by-course report…');
+
+(function(){
+  const menuBtn=$('#menu-btn'), backdrop=$('#nav-backdrop'), sideClose=$('#side-close');
+  function setNav(open){
+    document.body.classList.toggle('nav-open',open);
+    menuBtn.setAttribute('aria-expanded',open?'true':'false');
+    menuBtn.setAttribute('aria-label',open?'Close menu':'Open menu');
+    backdrop.hidden=!open;
+  }
+  menuBtn.addEventListener('click',()=>setNav(!document.body.classList.contains('nav-open')));
+  backdrop.addEventListener('click',()=>setNav(false));
+  if(sideClose) sideClose.addEventListener('click',()=>setNav(false));
+  document.querySelectorAll('.side a, .side button').forEach(el=>el.addEventListener('click',()=>setNav(false)));
+})();
+
+render();
+</script>
+</body>
+</html>
