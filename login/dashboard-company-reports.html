@@ -537,12 +537,14 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
   border-top:1px solid var(--line);
 }
 .asg-nested td.asg-nested-acts{text-align:right;white-space:nowrap}
-.asg-flat{display:flex;flex-direction:column;gap:8px}
-.asg-flat-row{
-  display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
-  padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;
-}
-.asg-flat-row .who{flex:1 1 180px;min-width:140px}
+.asg-scroll:has(.asg-flat-wrap){background:#fff;padding:0}
+.asg-list:has(.asg-flat-wrap){gap:0}
+.asg-flat-wrap{overflow-x:auto}
+.asg-flat-wrap table.t{min-width:920px}
+.asg-flat-wrap .t th{cursor:default}
+.asg-flat-wrap .t td.row-check{width:36px}
+.asg-flat-wrap .t td.row-acts-cell{text-align:right;white-space:nowrap;width:48px}
+.asg-flat-wrap .t th.num,.asg-flat-wrap .t td.num{text-align:right}
 
 /* Drawer */
 .scrim{position:fixed;inset:0;background:rgba(10,25,41,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
@@ -882,21 +884,39 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
   .asg-nested td.asg-nested-acts::before{content:none}
   .asg-nested td .st{margin-left:auto;flex:none}
   .asg-nested td div.prog{flex:1;min-width:0;max-width:180px;margin-left:auto}
-  .asg-flat-row{
+  .asg-scroll:has(.asg-flat-wrap){background:var(--page);padding:12px}
+  .asg-flat-wrap{overflow:visible}
+  .asg-flat-wrap table.t,.asg-flat-wrap tbody,.asg-flat-wrap tr{display:block;min-width:0;width:100%}
+  .asg-flat-wrap thead{display:none}
+  .asg-flat-wrap tr{
     display:grid;grid-template-columns:28px minmax(0,1fr) 40px;
     grid-template-areas:"check who more" "body body body";
     gap:8px;align-items:start;
+    margin:0 0 8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;
   }
-  .asg-flat-row > input{grid-area:check;width:22px;height:22px;justify-self:center}
-  .asg-flat-row .who{grid-area:who}
-  .asg-flat-row .row-acts{grid-area:more}
-  .asg-flat-row .asg-flat-body{grid-area:body;display:flex;flex-direction:column;gap:6px;width:100%}
-  .asg-flat-row .asg-flat-body > div{
-    display:flex;justify-content:space-between;gap:12px;font-size:13px;
+  .asg-flat-wrap tr:last-child{margin-bottom:0}
+  .asg-flat-wrap td{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    width:auto;padding:5px 0;border:0;text-align:right;
   }
-  .asg-flat-row .asg-flat-body > div::before{
-    content:attr(data-label);color:var(--muted);font-size:12px;font-weight:650;
+  .asg-flat-wrap td::before{
+    content:attr(data-label);flex:none;text-align:left;
+    color:var(--muted);font-size:12px;font-weight:650;
   }
+  .asg-flat-wrap td.row-check{
+    grid-area:check;display:grid;place-items:center;padding:0;width:auto;
+  }
+  .asg-flat-wrap td.who{grid-area:who;display:block;text-align:left;padding:0;min-width:0}
+  .asg-flat-wrap td.row-acts-cell{grid-area:more;display:flex;justify-content:flex-end;padding:0;margin:0;border:0}
+  .asg-flat-wrap td.row-check::before,
+  .asg-flat-wrap td.who::before,
+  .asg-flat-wrap td.row-acts-cell::before{content:none}
+  .asg-flat-wrap td.who b,.asg-flat-wrap td.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .asg-flat-wrap td:not(.row-check):not(.who):not(.row-acts-cell){grid-column:1 / -1}
+  .asg-flat-wrap td .st{margin-left:auto;flex:none}
+  .asg-flat-wrap td div.prog{flex:1;min-width:0;max-width:180px;margin-left:auto}
+  .asg-flat-wrap td.row-check input{width:22px;height:22px}
+  .asg-flat-wrap td.row-acts-cell .icon-act{width:40px;height:40px;padding:0}
   .charts-shell[data-viz="1"] .charts-layout{
     display:flex;grid-template-columns:none;gap:0;
     overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0;
@@ -1532,19 +1552,18 @@ function groupCardHtml(k,list){
     ${open?nestedTable(list):`<div class="asg-nested" hidden></div>`}
   </article>`;
 }
-function flatCardHtml(r){
-  return `<article class="asg-flat-row">
-    <input type="checkbox" class="rck" data-k="${r.key}" ${S.selected.has(r.key)?'checked':''} aria-label="Select ${esc(r.L.name)}">
-    <div class="who"><b data-l="${r.L.id}">${esc(r.L.name)}</b><span>${esc(r.L.email)}</span></div>
-    <span class="row-acts">${moreBtn(r.L.name,actOpts(r))}</span>
-    <div class="asg-flat-body">
-      <div data-label="Course">${esc(r.it.course)}</div>
-      <div data-label="Status"><span class="st ${r.it.status}">${STATUS[r.it.status].label}</span></div>
-      ${S.cols.progress?`<div data-label="Progress"><div class="prog"><div class="bar"><i style="width:${r.it.progress}%"></i></div><span>${r.it.progress}%</span></div></div>`:''}
-      ${S.cols.overdue?`<div data-label="Days overdue" class="${r.overdue?'od':''}">${(r.it.status==='soon'||r.it.status==='done'||r.it.status==='expired')?'—':(r.overdue||'—')}</div>`:''}
-      ${S.cols.lastAccess?`<div data-label="Last access">${r.L.lastAccess?pretty(r.L.lastAccess):'Never'}</div>`:''}
-    </div>
-  </article>`;
+function flatRowHtml(r){
+  const od=(r.it.status==='soon'||r.it.status==='done'||r.it.status==='expired')?'—':(r.overdue||'—');
+  return `<tr>
+    <td class="row-check"><input type="checkbox" class="rck" data-k="${r.key}" ${S.selected.has(r.key)?'checked':''} aria-label="Select ${esc(r.L.name)}"></td>
+    <td class="who"><b data-l="${r.L.id}">${esc(r.L.name)}</b><span>${esc(r.L.email)}</span></td>
+    <td data-label="Course">${esc(r.it.course)}</td>
+    <td data-label="Status"><span class="st ${r.it.status}">${STATUS[r.it.status].label}</span></td>
+    ${S.cols.progress?`<td data-label="Progress"><div class="prog"><div class="bar"><i style="width:${r.it.progress}%"></i></div><span>${r.it.progress}%</span></div></td>`:''}
+    ${S.cols.overdue?`<td class="num ${r.overdue && od!=='—'?'od':'mutedtxt'}" data-label="Days overdue">${od}</td>`:''}
+    ${S.cols.lastAccess?`<td class="mutedtxt" data-label="Last access">${r.L.lastAccess?pretty(r.L.lastAccess):'Never'}</td>`:''}
+    <td class="row-acts-cell"><span class="row-acts">${moreBtn(r.L.name,actOpts(r))}</span></td>
+  </tr>`;
 }
 function renderLearners(){
   let rs=rows();
@@ -1562,7 +1581,13 @@ function renderLearners(){
   }
   if(S.group==='none'){
     units=rs; const pg=paginate(units);
-    html=`<div class="asg-flat">${pg.map(flatCardHtml).join('')}</div>`;
+    html=`<div class="asg-flat-wrap"><table class="t"><thead><tr>
+      <th style="width:36px"></th><th>Learner</th><th>Course</th><th>Status</th>
+      ${S.cols.progress?'<th>Progress</th>':''}
+      ${S.cols.overdue?'<th class="num">Days overdue</th>':''}
+      ${S.cols.lastAccess?'<th>Last access</th>':''}
+      <th></th>
+    </tr></thead><tbody>${pg.map(flatRowHtml).join('')}</tbody></table></div>`;
   } else {
     const gk = S.group==='learner'? r=>r.L.id : r=>r.it.course;
     const groups=new Map(); rs.forEach(r=>{const k=gk(r); if(!groups.has(k))groups.set(k,[]); groups.get(k).push(r)});
