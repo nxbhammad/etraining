@@ -80,6 +80,7 @@
   .topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 16px 28px; background: #fff; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 40;
   }
   .top-title { margin: 0; font-family: var(--font); font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
   .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
@@ -393,7 +394,11 @@
 .queue{width:100%;border-collapse:collapse}
 .bulk{display:none;align-items:center;gap:10px;margin:0 20px 12px;padding:10px 12px;
   background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;font-size:13px}
-.bulk.show{display:flex}
+.bulk.show{
+  display:flex;
+  position:sticky;top:76px;z-index:35;
+  box-shadow:0 10px 28px rgba(13,25,41,.12);
+}
 .bulk-select{
   display:inline-flex;align-items:center;gap:8px;flex:none;
   font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;
@@ -548,7 +553,14 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
 .dr-av{width:48px;height:48px;border-radius:50%;background:var(--brand-tint);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:17px}
 .dr-h h3{margin:0;font-size:19px}
 .dr-h p{margin:3px 0 0;color:var(--muted);font-size:13px}
-.dr-x{margin-left:auto;border:0;background:var(--page);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px;color:var(--muted)}
+.dr-h-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.dr-icon-btn{
+  border:0;background:var(--page);width:36px;height:36px;border-radius:8px;cursor:pointer;
+  color:var(--muted);display:grid;place-items:center;padding:0;
+}
+.dr-icon-btn:hover{background:#eef1f5;color:var(--ink)}
+.dr-icon-btn svg{width:18px;height:18px}
+.dr-x{/* kept for id binding */}
 .dr-b{padding:18px 24px;overflow-y:auto;flex:1}
 .dr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
 .dr-stats div{background:var(--page);border-radius:10px;padding:10px 12px}
@@ -556,8 +568,12 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
 .dr-stats span{font-size:12px;color:var(--muted)}
 .dr-course{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
 .dr-course .row{display:flex;gap:10px;align-items:center}
-.dr-course h4{margin:0;font-size:14px;font-weight:600;flex:1}
+.dr-course h4{margin:0;font-size:14px;font-weight:600;flex:1;min-width:0}
 .dr-course .sub{font-size:12px;color:var(--muted);margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}
+.dr-hint{margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.4}
+.dr-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line-2)}
+.dr-acts .btn{height:34px;padding:0 12px;font-size:12.5px}
+.dr-acts-note{font-size:12.5px;color:var(--muted);font-weight:500;padding:6px 0}
 .dr-f{
   padding:14px 24px;border-top:1px solid var(--line);
   display:flex;flex-wrap:wrap;gap:8px;
@@ -638,7 +654,25 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
     border:1px solid var(--line);color:var(--ink);
   }
   .top-title{font-size:18px}
-  .toast{top:16px;left:16px}
+  .toast{top:16px;left:50%;right:auto;transform:translate(-50%,-8px);width:min(420px,calc(100vw - 32px));max-width:none}
+  .toast.show{transform:translate(-50%,0)}
+  .bulk.show{top:68px;margin-left:0;margin-right:0}
+  .drawer{
+    top:auto;right:0;left:0;bottom:0;
+    width:100%;height:auto;max-height:min(92vh,920px);
+    border-radius:18px 18px 0 0;
+    transform:translateY(105%);
+    box-shadow:0 -12px 40px rgba(13,25,41,.18);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .drawer.show{transform:none}
+  .drawer::before{
+    content:"";display:block;width:40px;height:4px;border-radius:999px;
+    background:#d5dde6;margin:10px auto 0;flex:none;
+  }
+  .dr-h{padding-top:12px}
+  .dr-b{min-height:0}
+  .scrim{z-index:60}
   .bottom-nav{
     display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;
     background:#fff;border-top:1px solid var(--line);
@@ -706,6 +740,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
   .bulk{
     margin:0 16px 10px;flex-wrap:wrap;overflow:hidden;align-items:center;
   }
+  .bulk.show{overflow:visible}
   .bulk-select{border-right:0;padding-right:0}
   .bulk-actions{
     flex:1 0 100%;flex-wrap:nowrap;min-width:0;margin-left:0;
@@ -1085,9 +1120,20 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
 <!-- Drawer -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
-  <div class="dr-h"><div class="dr-av" id="drAv"></div><div><h3 id="drName"></h3><p id="drMeta"></p></div><button class="dr-x" id="drX" aria-label="Close">×</button></div>
-  <div class="dr-b"><div class="dr-stats" id="drStats"></div><div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Assigned courses</div><div id="drCourses"></div></div>
-  <div class="dr-f"><button class="btn solid" data-act="remind1">Send reminder</button><button class="btn" type="button" data-act="transcript">Download transcript</button><button class="btn ghost" type="button" data-act="profile">View profile</button></div>
+  <div class="dr-h">
+    <div class="dr-av" id="drAv"></div>
+    <div><h3 id="drName"></h3><p id="drMeta"></p></div>
+    <div class="dr-h-actions">
+      <button class="dr-icon-btn" type="button" data-act="profile" aria-label="View profile" title="View profile"><i data-lucide="user-round"></i></button>
+      <button class="dr-icon-btn dr-x" type="button" id="drX" aria-label="Close" title="Close"><i data-lucide="x"></i></button>
+    </div>
+  </div>
+  <div class="dr-b">
+    <div class="dr-stats" id="drStats"></div>
+    <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Assigned courses</div>
+    <p class="dr-hint">Pick an action on the course you want — reminder, extend, or re-enroll applies to that course only.</p>
+    <div id="drCourses"></div>
+  </div>
 </aside>
 <div class="ctip" id="ctip"></div>
 <div class="toast is-loading" id="toast" role="status" aria-live="polite">
@@ -1563,6 +1609,19 @@ function renderPager(n){
 }
 
 /* ================= Drawer ================= */
+function drawerCourseActs(r){
+  const course=esc(r.it.course);
+  if(needsReenrol(r)){
+    return `<div class="dr-acts"><button class="btn sm solid" type="button" data-dr-act="reenrol" data-course="${course}">Re-enroll this course</button></div>`;
+  }
+  if(r.it.status==='done'){
+    return `<div class="dr-acts"><span class="dr-acts-note">Completed — no reminder or due-date action</span></div>`;
+  }
+  return `<div class="dr-acts">
+    <button class="btn sm solid" type="button" data-dr-act="remind" data-course="${course}">Send reminder</button>
+    <button class="btn sm" type="button" data-dr-act="extend" data-course="${course}">Extend due date</button>
+  </div>`;
+}
 function openDrawer(id){
   const L=DATA[S.company].find(l=>l.id===id); if(!L) return;
   const rs=L.items.map(it=>({L,it,overdue:(it.status==='none'||it.status==='prog')?Math.max(0,Math.round((TODAY-it.due)/864e5)):0})); const st=stats(rs);
@@ -1571,12 +1630,28 @@ function openDrawer(id){
   $('#drStats').innerHTML=`<div><b>${st.rate}%</b><span>Complete</span></div><div><b class="${st.overdue?'od':''}">${st.overdue}</b><span>Overdue</span></div><div><b>${L.lastAccess?Math.round((TODAY-L.lastAccess)/864e5)+'d':'—'}</b><span>${L.lastAccess?'Since last login':'Never logged in'}</span></div>`;
   $('#drCourses').innerHTML=rs.map(r=>`<div class="dr-course"><div class="row"><h4>${esc(r.it.course)}</h4><span class="st ${r.it.status}">${STATUS[r.it.status].label}</span></div>
     <div class="prog" style="margin-top:8px"><div class="bar"><i style="width:${r.it.progress}%"></i></div><span>${r.it.progress}%</span></div>
-    <div class="sub"><span>Enrolled ${pretty(r.it.enrolled)}</span>${r.it.completed?`<span>Completed ${pretty(r.it.completed)}</span>`:`<span class="${r.overdue?'od':''}">Due ${pretty(r.it.due)}${r.overdue?` · ${r.overdue}d overdue`:''}</span>`}${r.it.score!=null?`<span>Score ${r.it.score}%</span>`:''}${r.it.expires?`<span>Cert. expires ${pretty(r.it.expires)}</span>`:''}</div></div>`).join('');
+    <div class="sub"><span>Enrolled ${pretty(r.it.enrolled)}</span>${r.it.completed?`<span>Completed ${pretty(r.it.completed)}</span>`:`<span class="${r.overdue?'od':''}">Due ${pretty(r.it.due)}${r.overdue?` · ${r.overdue}d overdue`:''}</span>`}${r.it.score!=null?`<span>Score ${r.it.score}%</span>`:''}${r.it.expires?`<span>Cert. expires ${pretty(r.it.expires)}</span>`:''}</div>
+    ${drawerCourseActs(r)}</div>`).join('');
   $('#drawer').dataset.name=L.name;
+  $('#drawer').dataset.email=L.email||'';
+  $('#drawer').dataset.user=((L.email||'').split('@')[0]||'').replace(/[^a-z0-9]/gi,'')||'student';
   $('#drawer').classList.add('show'); $('#scrim').classList.add('show'); $('#drawer').setAttribute('aria-hidden','false');
+  if(window.lucide) lucide.createIcons({attrs:{"stroke-width":2,"aria-hidden":"true"}});
 }
 function closeDrawer(){$('#drawer').classList.remove('show');$('#scrim').classList.remove('show');$('#drawer').setAttribute('aria-hidden','true')}
 $('#drX').onclick=closeDrawer; $('#scrim').onclick=closeDrawer; document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+$('#drCourses').onclick=e=>{
+  const b=e.target.closest('[data-dr-act]'); if(!b) return;
+  e.stopPropagation();
+  const name=$('#drawer').dataset.name||'learner';
+  const course=b.dataset.course||'course';
+  const msgs={
+    remind:`Reminder sent to ${name} for “${course}”`,
+    extend:`Due date extended by 14 days for ${name} — “${course}”`,
+    reenrol:`${name} re-enrolled in “${course}”`
+  };
+  toast(msgs[b.dataset.drAct]||'Done','success');
+};
 
 /* ================= Toast ================= */
 let tt, tDone;
@@ -1754,20 +1829,23 @@ document.addEventListener('click',e=>{
     return;
   }
   const a=e.target.closest('[data-act]'); if(!a) return;
+  if(a.dataset.act==='profile'){
+    const d=$('#drawer');
+    const href='dashboard-company-student-detail.html?name='+encodeURIComponent(d.dataset.name||'')+
+      '&email='+encodeURIComponent(d.dataset.email||'')+
+      '&user='+encodeURIComponent(d.dataset.user||'');
+    location.href=href;
+    return;
+  }
   const n=S.selected.size;
-  const name=$('#drawer').dataset.name||'learner';
   const msgs={
     remind:`Reminder sent to ${n} assignment${n!==1?'s':''}`,
     extend:`Due date extended by 14 days for ${n} assignment${n!==1?'s':''}`,
     reenrol:`${n} assignment${n!==1?'s':''} re-enrolled`,
-    export:`Exporting ${n} selected rows`,
-    remind1:'Reminder sent to '+name,
-    transcript:'Transcript download started for '+name,
-    profile:'Opening profile for '+name
+    export:`Exporting ${n} selected rows`
   };
   toast(msgs[a.dataset.act]||'Done','success');
-  if(a.dataset.act!=='export'&&a.dataset.act!=='remind1'&&a.dataset.act!=='transcript'&&a.dataset.act!=='profile'){S.selected.clear();render()}
-  if(a.dataset.act==='profile'||a.dataset.act==='transcript'||a.dataset.act==='remind1') closeDrawer();
+  if(a.dataset.act!=='export'){S.selected.clear();render()}
 });
 
 resetDims(); render();
